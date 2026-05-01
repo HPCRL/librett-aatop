@@ -14,6 +14,9 @@ set(LIBRETT_SOURCE_FILES
   GpuModelKernel.h
   kernel.cpp
   kernel.h
+  kernel_sm90.cu
+  kernel_variants.cpp
+  kernel_variants.h
   plan.cpp
   plan.h
   Timer.cpp
@@ -29,7 +32,8 @@ set(DEVICE_SOURCE_FILES
   TensorTester.cpp
   GpuMemcpy.cpp
   GpuUtils.cpp
-  kernel.cpp)
+  kernel.cpp
+  kernel_variants.cpp)
 
 set(LIBRETT_HEADERS librett.h)
 

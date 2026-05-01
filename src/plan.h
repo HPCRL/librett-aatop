@@ -46,9 +46,17 @@ All rights reserved.
   const int TILEDIM = 32;
   #endif
 #elif LIBRETT_USES_CUDA
+  #ifdef TILEDIM_OVERRIDE
+  const int TILEDIM = TILEDIM_OVERRIDE;
+  #else
   const int TILEDIM = 32;
+  #endif
 #endif
+#ifdef TILEROWS_OVERRIDE
+const int TILEROWS = TILEROWS_OVERRIDE;
+#else
 const int TILEROWS = 8;
+#endif
 
 // Transposing methods
 enum {Unknown, Trivial, Packed, PackedSplit,

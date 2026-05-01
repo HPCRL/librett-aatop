@@ -101,18 +101,13 @@ SOFTWARE.
   #define gpuMaxThreadsPerBlock    (prop.maxThreadsPerBlock)
   #define gpuMultiProcessorCount   (prop.multiProcessorCount)
   #define gpuWarpSize              (prop.warpSize)
-
-#if defined(CUDART_VERSION) && (CUDART_VERSION < 12000)
-  #define gpuClockRate (prop.clockRate / 1000.0)
-#else
-  #define gpuClockRate ([](){ \
-      int d, clk; \
-      cudaGetDevice(&d); \
-      cudaDeviceGetAttribute(&clk, cudaDevAttrClockRate, d); \
-      return clk / 1000.0; \
-  })()
-#endif
-
+  // CUDA 13: clockRate removed from cudaDeviceProp; query via attribute API.
+  static inline int _librett_clock_rate_khz() {
+    int v = 0; int dev = 0; cudaGetDevice(&dev);
+    cudaDeviceGetAttribute(&v, cudaDevAttrClockRate, dev);
+    return v;
+  }
+  #define gpuClockRate             (_librett_clock_rate_khz() / 1000.0)
   #define gpuMajor                 (prop.major)
   #define gpuSharedMemPerBlock     (prop.sharedMemPerBlock)
   #define tiledVol_x    tiledVol.x

@@ -29,6 +29,7 @@ All rights reserved.
 #include "GpuUtils.h"
 #include "LRUCache.h"
 #include "kernel.h"
+#include "kernel_variants.h"
 #include <iostream>
 #include "unistd.h"
 
@@ -1010,6 +1011,13 @@ bool librettKernel(librettPlan_t &plan, void *dataIn, void *dataOut)
   LaunchConfig& lc = plan.launchConfig;
   TensorSplit& ts = plan.tensorSplit;
 
+  // Per-arch variant dispatch (Phase 0+).
+  // librettSelectVariant() returns the active variant (auto-detected or
+  // overridden via LIBRETT_FORCE_VARIANT). Variant launchers return true if
+  // they handled the launch; on false we fall through to the stock kernel.
+  // Trivial method bypasses variant dispatch (it's a memcpy, not a transpose).
+  const LibrettVariant _librettVariant = librettSelectVariant();
+
   switch(ts.method) {
     case Trivial:
     {
@@ -1027,6 +1035,7 @@ bool librettKernel(librettPlan_t &plan, void *dataIn, void *dataOut)
 
     case Packed:
     {
+      if (librettLaunchPacked_variant(_librettVariant, plan, dataIn, dataOut)) break;
       switch(lc.numRegStorage) {
         #if LIBRETT_USES_SYCL
         #define CALL0(TYPE, NREG)                                       \
@@ -1078,6 +1087,7 @@ bool librettKernel(librettPlan_t &plan, void *dataIn, void *dataOut)
 
     case PackedSplit:
     {
+      if (librettLaunchPackedSplit_variant(_librettVariant, plan, dataIn, dataOut)) break;
       switch(lc.numRegStorage) {
         #if LIBRETT_USES_SYCL
           #define CALL0(TYPE, NREG)                                                 \
@@ -1131,6 +1141,7 @@ bool librettKernel(librettPlan_t &plan, void *dataIn, void *dataOut)
 
     case Tiled:
     {
+      if (librettLaunchTiled_variant(_librettVariant, plan, dataIn, dataOut)) break;
       #if LIBRETT_USES_SYCL
         #define CALL(TYPE)                                                        \
         plan.stream->submit([&](sycl::handler &cgh) {                             \
@@ -1169,6 +1180,7 @@ bool librettKernel(librettPlan_t &plan, void *dataIn, void *dataOut)
 
     case TiledCopy:
     {
+      if (librettLaunchTiledCopy_variant(_librettVariant, plan, dataIn, dataOut)) break;
       #if LIBRETT_USES_SYCL
         #define CALL(TYPE)                                                           \
         plan.stream->submit([&](sycl::handler &cgh) {                                \

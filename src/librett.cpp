@@ -23,6 +23,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 *******************************************************************************/
 
+#include <cstring>
 #include <list>
 #include <unordered_map>
 #include "GpuUtils.h"
@@ -192,6 +193,41 @@ librettResult librettPlan(librettHandle *handle, int rank, int *dim, int *permut
   std::list<librettPlan_t>::iterator bestPlan = choosePlanHeuristic(plans);
   if (bestPlan == plans.end()) return LIBRETT_INTERNAL_ERROR;
 
+  // LIBRETT_FORCE_METHOD: Tiled|TiledCopy|Packed|PackedSplit|Trivial
+  if (const char* fm = getenv("LIBRETT_FORCE_METHOD")) {
+    int wanted = -1;
+    if (!strcmp(fm,"Tiled")) wanted = Tiled;
+    else if (!strcmp(fm,"TiledCopy")) wanted = TiledCopy;
+    else if (!strcmp(fm,"Packed")) wanted = Packed;
+    else if (!strcmp(fm,"PackedSplit")) wanted = PackedSplit;
+    else if (!strcmp(fm,"Trivial")) wanted = Trivial;
+    if (wanted >= 0) {
+      auto fb = plans.end();
+      for (auto it = plans.begin(); it != plans.end(); ++it) {
+        if (it->tensorSplit.method == wanted) { fb = it; break; }
+      }
+      if (fb != plans.end()) {
+        bestPlan = fb;
+      } else {
+        fprintf(stderr, "[LIBRETT] FORCE_METHOD=%s not available; using heuristic.\n", fm);
+      }
+    }
+  }
+
+  if (const char* e = getenv("LIBRETT_PRINT_METHOD")) {
+    if (e[0] == '1') {
+      const char* mname = "Unknown";
+      switch(bestPlan->tensorSplit.method) {
+        case Trivial: mname="Trivial"; break;
+        case Packed: mname="Packed"; break;
+        case PackedSplit: mname="PackedSplit"; break;
+        case Tiled: mname="Tiled"; break;
+        case TiledCopy: mname="TiledCopy"; break;
+      }
+      fprintf(stderr, "[LIBRETT] chosen method=%s TILEDIM=%d TILEROWS=%d numPlans=%zu\n",
+              mname, TILEDIM, TILEROWS, plans.size());
+    }
+  }
   // bestPlan->print();
 
   // Create copy of the plan outside the list
