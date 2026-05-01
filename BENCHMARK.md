@@ -2,7 +2,7 @@
 
 ## Hardware
 
-- NVIDIA GH200 Grace-Hopper Superchip, Hopper sm_90, HBM3e ~4 TB/s, 132 SMs.
+- NVIDIA GH200 Grace-Hopper Superchip, Hopper sm_90, HBM3 ~4 TB/s, 132 SMs.
 - Single-GPU runs; no multi-GPU or NVLink-C2C effects in the suite.
 
 ## Toolchain

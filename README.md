@@ -7,7 +7,7 @@ the variant on Hopper-class devices and fall through to the unmodified upstream
 kernel everywhere else.
 
 **Headline:** **3.61× geomean speedup** over upstream on the 23-case suite below,
-running on an NVIDIA GH200 (Hopper sm_90, HBM3e ~4 TB/s, 132 SMs). All 23 cases
+running on an NVIDIA GH200 (Hopper sm_90, HBM3 ~4 TB/s, 132 SMs). All 23 cases
 pass bit-exact correctness against the upstream Tiled output via the in-bench
 TensorTester check; the upstream `librett_test` random-permutation suite also
 passes.
@@ -57,7 +57,7 @@ budget. Key differences from the upstream `transposeTiled` in `src/kernel.cpp`:
 
 - **TILEDIM = 128, TILEROWS = 8 (1024 threads/block).** Upstream uses 32×8.
   The wider tile is the bandwidth lever — it amortizes the per-block setup
-  over four times as many elements and lets HBM3e bursts fill cleanly. The
+  over four times as many elements and lets HBM3 bursts fill cleanly. The
   shared-memory tile is 128 × 129 × 8 B ≈ **132 KB**, opted in via
   `cudaFuncSetAttribute(..., cudaFuncAttributeMaxDynamicSharedMemorySize)`.
   Hopper's per-block dynamic-shmem cap is 227 KB, so the tile fits with
@@ -110,7 +110,7 @@ are nominally higher. The upstream cycle model's "Pascal-and-above" bucket
 is calibrated for the 2016 P100; on Hopper-class hardware with much higher
 shared-memory throughput it systematically overpredicts the Tiled-class cost.
 Once the wide-tile kernel is in play, empirical Tiled traffic at 60–90 % of
-HBM3e peak makes any plausible Tiled candidate beat the same-bytes
+HBM3 peak makes any plausible Tiled candidate beat the same-bytes
 PackedSplit, which on Hopper hits only 20–25 % of peak. The redirect is
 guarded by `prop.major == 9 && (LIBRETT_FORCE_VARIANT == sm90 || unset)` so
 on non-Hopper devices the upstream heuristic is unchanged. This lift is what

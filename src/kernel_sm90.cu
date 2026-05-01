@@ -1,6 +1,6 @@
 // kernel_sm90.cu — Hopper (GH200, sm_90) librett variant.
 //
-// Target: Hopper H200 / GH200 with HBM3e ~4 TB/s and 227 KB dynamic shmem/block.
+// Target: Hopper H200 / GH200 with HBM3 ~4 TB/s and 227 KB dynamic shmem/block.
 //
 // Per IMPROVEMENT_PLAN.md Step 2, the original goal was a TMA-based
 // (cp.async.bulk.tensor) tiled transpose with optional cluster launch +
@@ -8,7 +8,7 @@
 // documented fallback path: a cp.async-pipelined Tiled kernel with **doubled
 // tile width** (TILEDIM=128) and large dynamic shared memory, which targets
 // the same root cause (tile width is the bottleneck on rank-6 shapes that hit
-// only 7-22% of HBM3e peak under stock TILEDIM=32).
+// only 7-22% of HBM3 peak under stock TILEDIM=32).
 //
 // Customizations vs sm_80 variant:
 //   - TILEDIM = 128 (vs 64). For FP64, tile = 128 x 129 x 8 = 132 KB,
